@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Electric Field Lines</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: #E4E7EC;
+    background: #0A0E14;
+    padding-bottom: 3rem;
+  }
+  .eyebrow {
+    text-align: center;
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    color: #5B7A99;
+    text-transform: uppercase;
+    padding-top: 2rem;
+    font-weight: 600;
+  }
+  h1 {
+    text-align: center;
+    font-size: 1.85rem;
+    margin: 0.35rem 0 0;
+    color: #F5F7FA;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .mode-switch {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    max-width: 620px;
+    margin: 1.4rem auto 0;
+    padding: 0 1.2rem;
+  }
+  .mode-btn {
+    flex: 1;
+    background: #131824;
+    border: 1px solid #232B3A;
+    color: #8B95A5;
+    padding: 0.6rem 0.5rem;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    letter-spacing: 0.01em;
+  }
+  .mode-btn.active {
+    background: #1B2333;
+    border-color: #3E5C7A;
+    color: #7FDBFF;
+    box-shadow: 0 0 0 1px rgba(127,219,255,0.15), 0 4px 16px rgba(62,92,122,0.2);
+  }
+
+  #canvas-wrap {
+    width: 100%;
+    max-width: 720px;
+    height: 400px;
+    margin: 1.3rem auto 0;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid #1B2230;
+    box-shadow: 0 0 60px rgba(30,60,100,0.12), inset 0 0 80px rgba(0,0,0,0.5);
+    background: #060911;
+  }
+  #canvas-wrap canvas { display: block; }
+
+  .content {
+    max-width: 660px;
+    margin: 2.4rem auto 0;
+    padding: 0 1.4rem;
+  }
+  .section { margin-bottom: 1.4rem; }
+  .section-title {
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    color: #5B7A99;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+  .section p {
+    font-size: 0.98rem;
+    line-height: 1.7;
+    color: #C4CAD4;
+    margin: 0;
+    font-weight: 400;
+  }
+  .equation-box {
+    margin-top: 1.8rem;
+    background: linear-gradient(160deg, #0F1420 0%, #131A28 100%);
+    border: 1px solid #232B3A;
+    border-radius: 16px;
+    padding: 1.7rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .equation-box::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -20%;
+    width: 140%;
+    height: 200%;
+    background: radial-gradient(ellipse at center, rgba(127,219,255,0.04) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .equation-box .label {
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    color: #5B7A99;
+    text-transform: uppercase;
+    margin-bottom: 0.7rem;
+    font-weight: 600;
+    position: relative;
+  }
+  .equation-box .eq {
+    font-size: 1.5rem;
+    color: #7FDBFF;
+    font-weight: 600;
+    font-family: 'Cambria', Georgia, serif;
+    position: relative;
+    letter-spacing: 0.02em;
+  }
+</style>
+</head>
+<body>
+
+<div class="eyebrow">Chapter 1 · Electric Charges and Fields</div>
+<h1>Electric Field Lines</h1>
+
+<div class="mode-switch">
+  <button class="mode-btn active" id="btnPos">Isolated Positive Charge</button>
+  <button class="mode-btn" id="btnNeg">Isolated Negative Charge</button>
+  <button class="mode-btn" id="btnDipole">Electric Dipole</button>
+</div>
+
+<div id="canvas-wrap"></div>
+
+<div class="content">
+  <div class="section">
+    <div class="section-title">Short Explanation</div>
+    <p>Electric field lines are imaginary continuous curves used to visualize the direction and strength of an electric field around charges.</p>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Detailed Explanation</div>
+    <p>Field lines originate from positive charges and terminate on negative charges. They never intersect each other because at any given point, the electric field can have only one net direction. The density of these lines indicates the relative strength of the electric field.</p>
+  </div>
+
+  <div class="equation-box">
+    <div class="label">Electric Field of a Point Charge</div>
+    <div class="eq">E = (1 / (4πε₀)) × (q / r²)</div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+  const wrap = document.getElementById('canvas-wrap');
+  const width = wrap.clientWidth;
+  const height = wrap.clientHeight;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+  camera.position.set(0, 1.2, 8.5);
+  camera.lookAt(0, 0, 0);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setSize(width, height);
+  renderer.setPixelRatio(window.devicePixelRatio);
+  wrap.appendChild(renderer.domElement);
+
+  const ambient = new THREE.AmbientLight(0xffffff, 0.4);
+  scene.add(ambient);
+  const keyLight = new THREE.PointLight(0xBFE3FF, 1.0);
+  keyLight.position.set(5, 5, 6);
+  scene.add(keyLight);
+  const rimLight = new THREE.PointLight(0x3E5C7A, 0.6);
+  rimLight.position.set(-6, -3, 3);
+  scene.add(rimLight);
+
+  // ---- Root group that gets cleared/rebuilt per mode ----
+  const sceneGroup = new THREE.Group();
+  scene.add(sceneGroup);
+
+  const RED = 0xE8515C;
+  const BLUE = 0x4A90E2;
+  const GLOW_RED = 0xFF7A85;
+  const GLOW_BLUE = 0x6FB1FF;
+
+  function clearGroup() {
+    while (sceneGroup.children.length) {
+      const obj = sceneGroup.children[0];
+      sceneGroup.remove(obj);
+      if (obj.geometry) obj.geometry.dispose();
+      if (obj.material) obj.material.dispose();
+    }
+  }
+
+  function makeGlowSphere(color, glowColor, radius) {
+    const group = new THREE.Group();
+    const coreGeo = new THREE.SphereGeometry(radius, 40, 40);
+    const coreMat = new THREE.MeshStandardMaterial({
+      color: color, emissive: color, emissiveIntensity: 0.5, roughness: 0.3, metalness: 0.1
+    });
+    const core = new THREE.Mesh(coreGeo, coreMat);
+    group.add(core);
+
+    const glowGeo = new THREE.SphereGeometry(radius * 1.5, 24, 24);
+    const glowMat = new THREE.MeshBasicMaterial({
+      color: glowColor, transparent: true, opacity: 0.12
+    });
+    const glow = new THREE.Mesh(glowGeo, glowMat);
+    group.add(glow);
+
+    return group;
+  }
+
+  function radialArrows(origin, color, outward, count = 14, radius = 0.55, maxLen = 2.3) {
+    const arrows = [];
+    // Fibonacci sphere distribution for even coverage
+    const golden = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < count; i++) {
+      const y = 1 - (i / (count - 1)) * 2;
+      const r = Math.sqrt(1 - y * y);
+      const theta = golden * i;
+      const x = Math.cos(theta) * r;
+      const z = Math.sin(theta) * r;
+      const dir = new THREE.Vector3(x, y, z).normalize();
+
+      const start = outward
+        ? origin.clone().add(dir.clone().multiplyScalar(radius))
+        : origin.clone().add(dir.clone().multiplyScalar(radius + maxLen));
+      const arrowDir = outward ? dir : dir.clone().negate();
+
+      const arrow = new THREE.ArrowHelper(arrowDir, start, maxLen, color, maxLen * 0.22, maxLen * 0.11);
+      arrows.push(arrow);
+      sceneGroup.add(arrow);
+    }
+    return arrows;
+  }
+
+  // ---- Dipole curved field lines with moving dots ----
+  let dipoleCurves = [];
+  let dipoleDots = [];
+
+  function buildDipoleFieldLines(posOrigin, negOrigin) {
+    dipoleCurves = [];
+    dipoleDots = [];
+
+    const numLines = 9;
+    for (let i = 0; i < numLines; i++) {
+      const angle = (i / (numLines - 1)) * Math.PI * 2 * 0.42 - 0.42 * Math.PI * 0.5;
+      // Create curved path from + to - with varying arc height depending on angle
+      const arcHeight = 0.6 + Math.abs(Math.sin(angle)) * 1.8;
+      const lateral = Math.sin(angle) * 1.7;
+
+      const startOffset = new THREE.Vector3(0.5 * Math.cos(angle), 0.5 * Math.sin(angle), Math.sin(i * 1.3) * 0.5);
+      const start = posOrigin.clone().add(startOffset);
+      const end = negOrigin.clone().add(new THREE.Vector3(-0.5 * Math.cos(angle), 0.5 * Math.sin(angle), Math.sin(i * 1.3) * 0.5));
+
+      const mid1 = new THREE.Vector3(
+        posOrigin.x + (negOrigin.x - posOrigin.x) * 0.3,
+        arcHeight,
+        lateral
+      );
+      const mid2 = new THREE.Vector3(
+        posOrigin.x + (negOrigin.x - posOrigin.x) * 0.7,
+        arcHeight,
+        lateral
+      );
+
+      const curve = new THREE.CubicBezierCurve3(start, mid1, mid2, end);
+      const points = curve.getPoints(60);
+      const geo = new THREE.BufferGeometry().setFromPoints(points);
+      const mat = new THREE.LineBasicMaterial({ color: 0x5B7A99, transparent: true, opacity: 0.55 });
+      const line = new THREE.Line(geo, mat);
+      sceneGroup.add(line);
+      dipoleCurves.push(curve);
+
+      // glowing moving dot
+      const dotGeo = new THREE.SphereGeometry(0.07, 16, 16);
+      const dotMat = new THREE.MeshStandardMaterial({
+        color: 0xFFD97A, emissive: 0xFFD97A, emissiveIntensity: 1.2, roughness: 0.2
+      });
+      const dot = new THREE.Mesh(dotGeo, dotMat);
+      dot.userData.progress = i / numLines;
+      dot.userData.speed = 0.0022 + (i % 3) * 0.0004;
+      sceneGroup.add(dot);
+      dipoleDots.push(dot);
+    }
+  }
+
+  let currentMode = 'pos';
+
+  function buildMode(mode) {
+    clearGroup();
+    dipoleCurves = [];
+    dipoleDots = [];
+    currentMode = mode;
+
+    if (mode === 'pos') {
+      const origin = new THREE.Vector3(0, 0, 0);
+      const sphere = makeGlowSphere(RED, GLOW_RED, 0.75);
+      sphere.position.copy(origin);
+      sceneGroup.add(sphere);
+      radialArrows(origin, 0xFF9AA2, true, 16, 0.85, 2.4);
+    } else if (mode === 'neg') {
+      const origin = new THREE.Vector3(0, 0, 0);
+      const sphere = makeGlowSphere(BLUE, GLOW_BLUE, 0.75);
+      sphere.position.copy(origin);
+      sceneGroup.add(sphere);
+      radialArrows(origin, 0x8FC4FF, false, 16, 0.85, 2.4);
+    } else if (mode === 'dipole') {
+      const posOrigin = new THREE.Vector3(-2.1, 0, 0);
+      const negOrigin = new THREE.Vector3(2.1, 0, 0);
+
+      const posSphere = makeGlowSphere(RED, GLOW_RED, 0.62);
+      posSphere.position.copy(posOrigin);
+      sceneGroup.add(posSphere);
+
+      const negSphere = makeGlowSphere(BLUE, GLOW_BLUE, 0.62);
+      negSphere.position.copy(negOrigin);
+      sceneGroup.add(negSphere);
+
+      buildDipoleFieldLines(posOrigin, negOrigin);
+    }
+  }
+
+  buildMode('pos');
+
+  const btnPos = document.getElementById('btnPos');
+  const btnNeg = document.getElementById('btnNeg');
+  const btnDipole = document.getElementById('btnDipole');
+
+  function setActive(btn) {
+    [btnPos, btnNeg, btnDipole].forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  btnPos.addEventListener('click', () => { setActive(btnPos); buildMode('pos'); });
+  btnNeg.addEventListener('click', () => { setActive(btnNeg); buildMode('neg'); });
+  btnDipole.addEventListener('click', () => { setActive(btnDipole); buildMode('dipole'); });
+
+  let t = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    t += 0.01;
+
+    sceneGroup.rotation.y = Math.sin(t * 0.15) * 0.15;
+
+    if (currentMode === 'dipole' && dipoleDots.length) {
+      dipoleDots.forEach((dot, i) => {
+        dot.userData.progress += dot.userData.speed;
+        if (dot.userData.progress > 1) dot.userData.progress = 0;
+        const pos = dipoleCurves[i].getPoint(dot.userData.progress);
+        dot.position.copy(pos);
+      });
+    }
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    const w = wrap.clientWidth;
+    const h = wrap.clientHeight;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  });
+</script>
+</body>
+</html>
